@@ -1,391 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Oracle Live Bet Cockpit v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Oracle Live Bet Cockpit</title>
 <style>
-:root {
-  --bg:#050909; --panel:#0d1b1a; --panel2:#122826; --line:#1b4942;
-  --green:#31e68a; --teal:#28d7c4; --yellow:#f7c948; --red:#ff6262;
-  --blue:#7dd3fc; --text:#f6faf8; --muted:#a6bbb5; --soft:#dff7ef;
+:root{
+  --bg:#060909;--panel:#111;--panel2:#2f2f2f;--card:#0f201f;--card2:#122a27;--line:#3e3e3e;
+  --text:#f4fbf7;--muted:#b8c5c1;--green:#34e88a;--teal:#25d7c4;--yellow:#f7c948;--orange:#ff9f43;--red:#ff5454;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0; background:radial-gradient(circle at 8% 0%, #174339 0, #071111 34%, #020404 100%);
-  color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top left,#17463b 0,#071111 34%,#020505 100%);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+main{max-width:1180px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+h1{margin:0;font-size:30px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{border:1px solid #244b44;background:#0b1918;color:var(--green);border-radius:999px;padding:8px 12px;font-weight:900;white-space:nowrap}
+.grid{display:grid;gap:12px}.metrics{grid-template-columns:repeat(6,1fr)}
+.card{background:linear-gradient(180deg,rgba(18,42,39,.96),rgba(8,18,18,.96));border:1px solid #244b44;border-radius:16px;padding:13px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.small{font-size:12px;color:var(--muted);line-height:1.35}.label{color:var(--muted);font-size:12px}.value{font-size:24px;font-weight:950;margin-top:6px}
+.green{color:var(--green)}.teal{color:var(--teal)}.yellow{color:var(--yellow)}.orange{color:var(--orange)}.red{color:var(--red)}
+/* Live game layer */
+.live-shell{background:#2d2d2d;border:1px solid #494949;border-radius:20px;overflow:hidden;margin-bottom:14px;box-shadow:0 18px 36px rgba(0,0,0,.32)}
+.live-row{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;min-height:92px;border-bottom:1px solid #454545;padding:10px 26px}
+.live-row:last-child{border-bottom:0}
+.team{display:flex;flex-direction:column;gap:7px;min-width:0}
+.team.right{align-items:flex-end;text-align:right}
+.flag{font-size:28px;line-height:1}.team-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.center{text-align:center;display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
+.score{font-size:26px;font-weight:850;min-width:28px;text-align:center}
+.status{min-width:56px;text-align:center;font-size:12px;font-weight:850;line-height:1.25}
+.dot{display:inline-block;width:8px;height:8px;background:var(--red);border-radius:50%;margin-right:5px}.live-text{color:#ff5f66}.upcoming{color:#fff}
+.game-note{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 2px 14px;color:var(--muted);font-size:12px}
+.game-note button{font-size:12px;padding:6px 8px}
+/* Tabs and cockpit */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}button,input,select,textarea{background:#0a1717;color:var(--text);border:1px solid #244b44;border-radius:10px;padding:9px 10px;font:inherit}
+button{cursor:pointer;font-weight:850}.tab.active,.primary{background:var(--green);color:#04120a;border-color:var(--green)}
+.view{display:none}.view.active{display:block}.cols{grid-template-columns:1.1fr .9fr;align-items:start}.section{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.section h2{margin:0;font-size:21px}
+.bet{display:grid;grid-template-columns:76px 1fr 82px;gap:10px;align-items:center;border:1px solid #1b4540;border-radius:13px;background:#091716;padding:11px;margin:9px 0}
+.stake{background:#112b27;border-radius:10px;min-height:68px;display:grid;place-items:center;text-align:center;font-weight:950;font-size:20px}.stake.bonus{background:#3a2c08;color:var(--yellow)}
+.bt{font-weight:950;font-size:14px}.meta{color:var(--muted);font-size:12px;margin-top:3px}.badge{display:inline-block;margin-top:5px;padding:3px 7px;border:1px solid #244b44;border-radius:999px;color:var(--teal);font-size:11px;font-weight:900}
+.odds{text-align:right;font-size:12px;color:var(--muted)}.odds b{display:block;color:var(--green);font-size:19px}.clusters{grid-template-columns:repeat(3,1fr)}
+.cluster{background:#091716;border:1px solid #1b4540;border-radius:13px;padding:12px}.cluster h3{margin:0 0 8px;font-size:15px}.bar{height:8px;background:#122e2a;border-radius:999px;overflow:hidden;margin-top:8px}.bar div{height:100%;background:linear-gradient(90deg,var(--green),var(--teal))}
+.scenarios{grid-template-columns:repeat(3,1fr)}.scenario h3{margin:0 0 8px}.scenario p{margin:0;font-size:13px;line-height:1.35;color:#dff4ee}.gate{grid-template-columns:repeat(2,1fr)}.gate .card{background:#091716}.command{font-size:22px;font-weight:950;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid #183d39;padding:8px 7px;vertical-align:top}th{text-align:left;color:var(--muted);position:sticky;top:0;background:#102321}.scroll{max-height:560px;overflow:auto;border:1px solid #244b44;border-radius:14px}
+.form{grid-template-columns:repeat(2,1fr)}.wide{grid-column:1/-1}textarea{width:100%;min-height:80px}.footer{margin-top:14px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){
+  main{padding:12px}header{display:block}.pill{display:inline-block;margin-top:10px}
+  .metrics,.cols,.clusters,.scenarios,.gate,.form{grid-template-columns:1fr}
+  .live-row{grid-template-columns:1fr 118px 1fr;min-height:92px;padding:10px 26px}
+  .center{gap:10px}.score{font-size:25px}.team-name{font-size:14px}
+  .bet{grid-template-columns:64px 1fr}.odds{grid-column:1/-1;text-align:left}h1{font-size:26px}
 }
-.wrap { max-width:1280px; margin:0 auto; padding:18px; }
-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
-h1 { margin:0; font-size:34px; letter-spacing:-.04em; }
-.subtitle { color:var(--muted); margin-top:5px; font-size:14px; }
-.status-pill { padding:9px 13px; border-radius:999px; border:1px solid var(--line); color:var(--green); font-weight:900; background:rgba(13,27,26,.8); white-space:nowrap; }
-.grid { display:grid; gap:14px; }
-.summary { grid-template-columns:repeat(6,1fr); margin-bottom:14px; }
-.card {
-  background:linear-gradient(180deg, rgba(18,40,38,.94), rgba(9,20,20,.94));
-  border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 14px 36px rgba(0,0,0,.32);
-}
-.metric .label { color:var(--muted); font-size:12.5px; line-height:1.25; }
-.metric .value { font-size:27px; font-weight:950; margin-top:8px; }
-.green { color:var(--green)!important; } .yellow { color:var(--yellow)!important; } .teal { color:var(--teal)!important; } .red { color:var(--red)!important; }
-.columns { grid-template-columns:1.15fr .85fr; align-items:start; }
-.toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-button, select, input, textarea {
-  background:#0b1717; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 10px; font:inherit;
-}
-button { cursor:pointer; font-weight:800; }
-button.primary { background:var(--green); color:#05120b; border-color:var(--green); }
-button.warn { background:#3b2b08; color:var(--yellow); border-color:#695016; }
-button.danger { background:#351313; color:#ffb3b3; border-color:#703434; }
-textarea { width:100%; min-height:90px; resize:vertical; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { border-bottom:1px solid #173a36; padding:9px 7px; vertical-align:top; }
-th { color:var(--muted); text-align:left; position:sticky; top:0; background:#102220; z-index:1; }
-td input, td select { width:100%; padding:6px 7px; border-radius:8px; }
-.small { font-size:12px; color:var(--muted); line-height:1.35; }
-.scroll { max-height:560px; overflow:auto; border:1px solid var(--line); border-radius:14px; }
-.tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-.tab { background:#0c1919; color:var(--muted); }
-.tab.active { background:var(--green); color:#04120a; border-color:var(--green); }
-.view { display:none; } .view.active { display:block; }
-.bet-card { border:1px solid #1a4741; background:#0a1716; border-radius:13px; padding:12px; margin:10px 0; display:grid; grid-template-columns:78px 1fr 90px; gap:10px; align-items:center; }
-.stake { background:#112b27; color:#fff; font-size:21px; font-weight:950; border-radius:10px; min-height:72px; display:grid; place-items:center; text-align:center; }
-.stake.bonus { background:#382b0a; color:var(--yellow); }
-.bet-title { font-weight:950; font-size:15px; }
-.bet-meta { color:var(--muted); font-size:12px; margin-top:3px; }
-.badge { display:inline-block; padding:3px 7px; border-radius:999px; border:1px solid var(--line); color:var(--teal); font-size:11px; font-weight:900; margin-top:5px; }
-.odds { text-align:right; color:var(--muted); font-size:12px; }
-.odds b { display:block; font-size:20px; color:var(--green); }
-.section-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-.section-title h2 { margin:0; font-size:24px; letter-spacing:-.02em; }
-.cluster-map { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-.cluster { background:#0a1716; border:1px solid #1a4741; border-radius:13px; padding:12px; }
-.cluster h3 { margin:0 0 8px; font-size:16px; }
-.bar { height:9px; background:#122e2a; border-radius:999px; overflow:hidden; margin-top:8px; }
-.bar > div { height:100%; background:linear-gradient(90deg,var(--green),var(--teal)); }
-.scenarios { grid-template-columns:repeat(3,1fr); }
-.scenario h3 { margin:0 0 8px; }
-.scenario p { margin:0; color:#e3f4ef; font-size:13px; line-height:1.38; }
-.best { border-color:#2d925b; } .mixed { border-color:#aa7e19; } .tough { border-color:#a43a3a; }
-.form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.form-grid .wide { grid-column:1/-1; }
-.footer { margin-top:14px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-@media(max-width:980px) {
-  .summary,.columns,.cluster-map,.scenarios,.form-grid { grid-template-columns:1fr; }
-  .bet-card { grid-template-columns:65px 1fr; }
-  .odds { grid-column:1/-1; text-align:left; }
-  h1 { font-size:28px; }
+@media(max-width:430px){
+  .live-row{padding:10px 18px;grid-template-columns:1fr 106px 1fr}
+  .flag{font-size:26px}.team-name{font-size:13px}.score{font-size:24px}.status{font-size:11px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div>
-    <h1>Oracle Live Bet Cockpit v2</h1>
-    <div class="subtitle">Editable source-of-truth board • updates instantly in browser • optional Google Sheets CSV sync</div>
-  </div>
-  <div class="status-pill" id="liveStatus">LIVE LOCAL MODE</div>
-</header>
+<main>
+<header><div><h1>Oracle Live Bet Cockpit</h1><div class="sub">Mobile status cockpit • live match layer + portfolio, clusters, gates, settlement logic</div></div><div class="pill">BOARD LIVE / CLOSED</div></header>
 
-<div class="grid summary" id="summary"></div>
-
-<div class="tabs">
-  <button class="tab active" onclick="setView('dashboard', this)">Dashboard</button>
-  <button class="tab" onclick="setView('database', this)">Bet database</button>
-  <button class="tab" onclick="setView('add', this)">Add / update bet</button>
-  <button class="tab" onclick="setView('sync', this)">Google Sheet sync</button>
+<section class="live-shell" id="liveLayer"></section>
+<div class="game-note">
+  <span><b class="green">Live layer:</b> manual/local by default. Use Sheet sync for semi-live updates.</span>
+  <button onclick="show('matches',document.querySelector('[data-tab=matches]'))">Edit match layer</button>
 </div>
 
-<div id="dashboard" class="view active">
-  <div class="grid columns">
-    <div>
-      <div class="section-title"><h2>Active portfolio</h2><span class="small">Open positions only</span></div>
-      <div id="cards"></div>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <div class="section-title"><h2>Cluster exposure</h2><span class="small">Correlation map</span></div>
-        <div class="cluster-map" id="clusters"></div>
-      </div>
-      <div class="grid scenarios">
-        <div class="card scenario best"><h3 class="green">Best case</h3><p>Canada qualify, South Africa keep it close, Germany/Brazil win with margin, Netherlands qualify in a low-score match.</p></div>
-        <div class="card scenario mixed"><h3 class="yellow">Mixed case</h3><p>Asian lines soften narrow wins, Canada qualify but one linked leg fails, or Netherlands qualify but over 2.5 kills the builder.</p></div>
-        <div class="card scenario tough"><h3 class="red">Tough case</h3><p>Canada fail, Netherlands fail, Germany/Brazil underperform, or correlated clusters lose together.</p></div>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="grid metrics" id="summary"></section>
 
-<div id="database" class="view">
-  <div class="card">
-    <div class="toolbar">
-      <select id="platformFilter" onchange="render()">
-        <option value="">All platforms</option><option>Unibet</option><option>Bet365</option>
-      </select>
-      <select id="statusFilter" onchange="render()">
-        <option value="">All statuses</option><option>Open</option><option>Won</option><option>Lost</option><option>Pushed</option><option>Half Won</option><option>Half Lost</option><option>Cashed Out</option>
-      </select>
-      <button onclick="exportJSON()">Export JSON</button>
-      <button onclick="exportCSV()">Export CSV</button>
-      <button class="warn" onclick="resetDemo()">Reset demo data</button>
-    </div>
-    <div class="scroll">
-      <table id="betTable"></table>
-    </div>
-  </div>
-</div>
+<nav class="tabs">
+  <button class="tab active" data-tab="dash" onclick="show('dash',this)">Dashboard</button>
+  <button class="tab" data-tab="gate" onclick="show('gate',this)">Next gate</button>
+  <button class="tab" data-tab="settle" onclick="show('settle',this)">Settlement</button>
+  <button class="tab" data-tab="data" onclick="show('data',this)">Bet database</button>
+  <button class="tab" data-tab="add" onclick="show('add',this)">Add/update</button>
+  <button class="tab" data-tab="matches" onclick="show('matches',this)">Match layer</button>
+  <button class="tab" data-tab="sync" onclick="show('sync',this)">Sheet sync</button>
+</nav>
 
-<div id="add" class="view">
-  <div class="card">
-    <div class="section-title"><h2>Add / update bet</h2><span class="small">Everything recalculates immediately</span></div>
-    <div class="form-grid">
-      <input id="f_id" placeholder="ID, e.g. B365-NEW-011" />
-      <select id="f_platform"><option>Unibet</option><option>Bet365</option></select>
-      <input id="f_match" placeholder="Match" />
-      <input id="f_kickoff" placeholder="Kickoff" />
-      <input id="f_cluster" placeholder="Cluster" />
-      <input id="f_selection" placeholder="Selection" />
-      <input id="f_market" placeholder="Market" />
-      <select id="f_stake_type"><option>Cash</option><option>Free Bet</option><option>Bet Credit</option></select>
-      <input id="f_stake" type="number" step="0.01" placeholder="Stake" />
-      <input id="f_odds" type="number" step="0.001" placeholder="Odds" />
-      <select id="f_status"><option>Open</option><option>Won</option><option>Lost</option><option>Pushed</option><option>Half Won</option><option>Half Lost</option><option>Cashed Out</option></select>
-      <input id="f_potential_return" type="number" step="0.01" placeholder="Potential return" />
-      <input id="f_actual_return" type="number" step="0.01" placeholder="Actual return, optional" />
-      <textarea class="wide" id="f_rule_notes" placeholder="Rule notes"></textarea>
-    </div>
-    <div class="toolbar" style="margin-top:12px">
-      <button class="primary" onclick="saveForm()">Save bet</button>
-      <button onclick="clearForm()">Clear</button>
-    </div>
-  </div>
-</div>
+<section id="dash" class="view active"><div class="grid cols"><div><div class="section"><h2>Active portfolio</h2><span class="small">Open positions only</span></div><div id="cards"></div></div><div class="grid"><div class="card"><div class="section"><h2>Cluster heat map</h2><span class="small">Correlation + exposure</span></div><div class="grid clusters" id="clusters"></div></div><div class="grid scenarios"><div class="card"><h3 class="green">Best case</h3><p>Canada qualify, South Africa keep it close, Germany/Brazil win with margin, Netherlands qualify in a low-score match.</p></div><div class="card"><h3 class="yellow">Mixed case</h3><p>Asian lines soften narrow wins, one linked Canada leg fails, or Netherlands qualify but over 2.5 kills the builder.</p></div><div class="card"><h3 class="red">Tough case</h3><p>Canada fail, Netherlands fail, Germany/Brazil underperform, or correlated clusters lose together.</p></div></div></div></div></section>
 
-<div id="sync" class="view">
-  <div class="card">
-    <div class="section-title"><h2>Optional Google Sheets CSV sync</h2><span class="small">For automatic updates outside chat</span></div>
-    <p class="small">
-      Publish a Google Sheet tab as CSV, paste the CSV URL here, then press Load. If auto-refresh is on, this cockpit re-loads the sheet every 30 seconds.
-      The sheet must include these columns: id, platform, match, kickoff, cluster, selection, market, stake, odds, stake_type, status, potential_return, actual_return, rule_notes.
-    </p>
-    <input id="csvUrl" style="width:100%" placeholder="Published Google Sheet CSV URL" />
-    <div class="toolbar" style="margin-top:10px">
-      <button class="primary" onclick="loadCSVUrl()">Load CSV URL</button>
-      <button onclick="toggleAutoRefresh()" id="autoBtn">Auto-refresh OFF</button>
-      <button onclick="pasteCSV()">Import pasted CSV below</button>
-    </div>
-    <textarea id="csvPaste" placeholder="Paste CSV data here"></textarea>
-    <p class="small" id="syncMsg"></p>
-  </div>
-</div>
+<section id="gate" class="view"><div class="card"><div class="section"><h2>Next match gate: South Africa vs Canada</h2><span class="small">First live decision point</span></div><div class="grid gate"><div class="card"><b class="green">Best board result</b><div class="small">Canada qualify + South Africa lose by exactly 1.</div></div><div class="card"><b class="yellow">Acceptable</b><div class="small">Canada qualify by 2+; Canada tickets win but SA +1.25 likely fails.</div></div><div class="card"><b class="red">Bad result</b><div class="small">South Africa qualify; Canada cluster takes damage.</div></div><div class="card"><b class="teal">Cashout trigger</b><div class="small">Red card, injury, Canada structurally broken, or unusually generous cashout.</div></div></div><div class="card" style="margin-top:12px;background:#081514"><div class="command">Oracle command: HOLD</div><div class="small">No new bets. No cashout before kickoff. Send screenshots only for material cashout or match-state changes.</div></div></div></section>
 
-<div class="footer">
-  <span><b class="green">Operating rule:</b> update rows here or in the connected sheet; no chat regeneration needed.</span>
-  <span id="lastUpdated"></span>
-</div>
-</div>
+<section id="settle" class="view"><div class="card"><div class="section"><h2>Settlement map</h2><span class="small">Scenario → board effect</span></div><div class="scroll"><table><thead><tr><th>Result path</th><th>Board effect</th><th>Meaning</th></tr></thead><tbody><tr><td>Canada qualify; SA lose by 1</td><td class="green">Canada wins; SA +1.25 half-wins</td><td>Best Canada-cluster path</td></tr><tr><td>Canada qualify; SA lose by 2+</td><td class="yellow">Canada wins; SA +1.25 loses</td><td>Acceptable, hedge fails</td></tr><tr><td>South Africa qualify</td><td class="red">Canada tickets lose; SA hedge wins</td><td>Damage-control path</td></tr><tr><td>Brazil win by 1</td><td class="yellow">Brazil -0.75 half-wins; free-bet survives</td><td>Acceptable</td></tr><tr><td>Brazil win by 2+</td><td class="green">Brazil -0.75 full-wins; free-bet survives</td><td>Strong</td></tr><tr><td>Germany win by 1</td><td class="yellow">Germany -1 pushes; free-bet survives</td><td>Acceptable</td></tr><tr><td>Germany win by 2+</td><td class="green">Germany -1 full-wins; free-bet survives</td><td>Strong</td></tr><tr><td>Netherlands qualify + Under 2.5</td><td class="green">All Netherlands tickets win</td><td>Best Bet365 path</td></tr><tr><td>Netherlands qualify + Over 2.5</td><td class="yellow">Qualify wins; Under + Builder lose</td><td>Mixed path</td></tr><tr><td>Morocco qualify + Over 2.5</td><td class="red">Netherlands cluster loses</td><td>Worst Bet365 path</td></tr></tbody></table></div></div></section>
 
+<section id="data" class="view"><div class="card"><div class="section"><h2>Bet database</h2><span class="small">Editable source of truth</span></div><div class="scroll"><table id="table"></table></div></div></section>
+
+<section id="add" class="view"><div class="card"><div class="section"><h2>Add / update bet</h2><span class="small">Saves locally in this browser</span></div><div class="grid form"><input id="f_id" placeholder="ID"><select id="f_platform"><option>Unibet</option><option>Bet365</option></select><input id="f_match" placeholder="Match"><input id="f_kickoff" placeholder="Kickoff"><input id="f_cluster" placeholder="Cluster"><input id="f_selection" placeholder="Selection"><input id="f_market" placeholder="Market"><select id="f_stake_type"><option>Cash</option><option>Free Bet</option><option>Bet Credit</option></select><input id="f_stake" type="number" step="0.01" placeholder="Stake"><input id="f_odds" type="number" step="0.001" placeholder="Odds"><select id="f_status"><option>Open</option><option>Won</option><option>Lost</option><option>Pushed</option><option>Half Won</option><option>Half Lost</option><option>Cashed Out</option></select><input id="f_potential_return" type="number" step="0.01" placeholder="Potential return"><input id="f_actual_return" type="number" step="0.01" placeholder="Actual return"><textarea class="wide" id="f_rule_notes" placeholder="Rule notes"></textarea></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="saveForm()">Save bet</button><button onclick="clearForm()">Clear</button><button onclick="resetData()">Reset default data</button></div></div></section>
+
+<section id="matches" class="view"><div class="card"><div class="section"><h2>Edit live match layer</h2><span class="small">Manual layer shown at top</span></div><div class="scroll"><table id="matchTable"></table></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="addMatchRow()">Add match</button><button onclick="resetMatches()">Reset matches</button></div></div></section>
+
+<section id="sync" class="view"><div class="card"><div class="section"><h2>Google Sheet sync</h2><span class="small">Optional CSV source</span></div><p class="small">Bets CSV uses the bet headers. Match-layer CSV uses: left_flag,left_team,left_score,status,minute,time_label,right_score,right_team,right_flag</p><input id="csvUrl" style="width:100%" placeholder="Published Google Sheet Bets CSV URL"><input id="matchCsvUrl" style="width:100%;margin-top:8px" placeholder="Published Google Sheet Match Layer CSV URL"><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="loadCSVUrl()">Load Bets CSV</button><button class="primary" onclick="loadMatchCSVUrl()">Load Match CSV</button><button onclick="toggleAuto()" id="autoBtn">Auto-refresh OFF</button></div><textarea id="csvPaste" placeholder="Paste Bets CSV here"></textarea><textarea id="matchCsvPaste" placeholder="Paste Match Layer CSV here"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="pasteCSV()">Import pasted Bets CSV</button><button onclick="pasteMatchCSV()">Import pasted Match CSV</button></div><p class="small" id="syncMsg"></p></div></section>
+
+<div class="footer"><span><b class="green">Oracle update protocol:</b> cockpit link + live game layer + one concise command.</span><span id="updated"></span></div>
+</main>
 <script>
-const initialBets = [{"id": "UNI-GER-AH-001", "platform": "Unibet", "match": "Germany vs Paraguay", "kickoff": "2026-06-29 22:30 CEST", "cluster": "Germany/Brazil", "selection": "Germany -1", "market": "Asian Handicap", "stake": 10, "odds": 1.49, "stake_type": "Cash", "status": "Open", "potential_return": 14.9, "rule_notes": "Full win if Germany win by 2+; push if Germany win by exactly 1; lose otherwise."}, {"id": "UNI-RSA-AH-002", "platform": "Unibet", "match": "South Africa vs Canada", "kickoff": "2026-06-28 21:00 CEST", "cluster": "Canada", "selection": "South Africa +1.25", "market": "Asian Handicap", "stake": 6, "odds": 1.54, "stake_type": "Cash", "status": "Open", "potential_return": 9.24, "rule_notes": "Full win if South Africa win/draw; half win if they lose by 1; lose if they lose by 2+."}, {"id": "UNI-BRA-AH-003", "platform": "Unibet", "match": "Brazil vs Japan", "kickoff": "2026-06-29 19:00 CEST", "cluster": "Germany/Brazil", "selection": "Brazil -0.75", "market": "Asian Handicap", "stake": 6, "odds": 1.78, "stake_type": "Cash", "status": "Open", "potential_return": 10.68, "rule_notes": "Full win if Brazil win by 2+; half win if Brazil win by 1; lose otherwise."}, {"id": "UNI-CAN-Q-004", "platform": "Unibet", "match": "South Africa vs Canada", "kickoff": "2026-06-28 21:00 CEST", "cluster": "Canada", "selection": "Canada to Qualify", "market": "Team Reaches Next Round", "stake": 8, "odds": 1.29, "stake_type": "Cash", "status": "Open", "potential_return": 10.32, "rule_notes": "Wins if Canada advance."}, {"id": "UNI-FREE-DOUBLE-005", "platform": "Unibet", "match": "Germany/Paraguay + Brazil/Japan", "kickoff": "2026-06-29", "cluster": "Germany/Brazil", "selection": "Germany regular-time win × Brazil regular-time win", "market": "Free Bet Double", "stake": 10, "odds": 2.3, "stake_type": "Free Bet", "status": "Open", "potential_return": 13.01, "rule_notes": "Bonus stake not returned; both regular-time wins must hit."}, {"id": "B365-CAN-Q-006", "platform": "Bet365", "match": "South Africa vs Canada", "kickoff": "2026-06-28 21:00 CEST", "cluster": "Canada", "selection": "Canada to Qualify", "market": "To Qualify", "stake": 3, "odds": 1.33, "stake_type": "Cash", "status": "Open", "potential_return": 4.0, "rule_notes": "Wins if Canada advance."}, {"id": "B365-CAN-CREDIT-007", "platform": "Bet365", "match": "South Africa vs Canada", "kickoff": "2026-06-28 21:00 CEST", "cluster": "Canada", "selection": "Canada to Qualify", "market": "To Qualify", "stake": 4, "odds": 1.33, "stake_type": "Bet Credit", "status": "Open", "potential_return": 1.33, "rule_notes": "Bet credits used; net return only."}, {"id": "B365-NED-Q-008", "platform": "Bet365", "match": "Netherlands vs Morocco", "kickoff": "2026-06-30 03:00 CEST", "cluster": "Netherlands low-score qualifier", "selection": "Netherlands to Qualify", "market": "To Qualify", "stake": 4, "odds": 1.53, "stake_type": "Cash", "status": "Open", "potential_return": 6.12, "rule_notes": "Wins if Netherlands advance."}, {"id": "B365-NED-U25-009", "platform": "Bet365", "match": "Netherlands vs Morocco", "kickoff": "2026-06-30 03:00 CEST", "cluster": "Netherlands low-score qualifier", "selection": "Under 2.5 Goals", "market": "Total Goals", "stake": 3, "odds": 1.66, "stake_type": "Cash", "status": "Open", "potential_return": 4.98, "rule_notes": "Wins if match has 0, 1, or 2 goals in 90+stoppage time."}, {"id": "B365-BUILDER-010", "platform": "Bet365", "match": "Netherlands vs Morocco", "kickoff": "2026-06-30 03:00 CEST", "cluster": "Netherlands low-score qualifier", "selection": "Netherlands to Qualify + Under 2.5", "market": "Bet Builder", "stake": 8, "odds": 2.6, "stake_type": "Cash", "status": "Open", "potential_return": 20.8, "rule_notes": "Both legs must hit. Experimental capped combo."}];
-const headers = ["id","platform","match","kickoff","cluster","selection","market","stake","odds","stake_type","status","potential_return","actual_return","rule_notes"];
-let autoRefresh = false, refreshTimer = null;
-
-function getBets(){
-  const raw = localStorage.getItem("oracleBetsV2");
-  if(!raw) return initialBets;
-  try { return JSON.parse(raw); } catch(e) { return initialBets; }
-}
-function setBets(bets){
-  localStorage.setItem("oracleBetsV2", JSON.stringify(bets));
-  localStorage.setItem("oracleBetsUpdated", new Date().toISOString());
-  render();
-}
-function money(n){ return "€" + (Number(n)||0).toFixed(2); }
-function potential(b){
-  if(b.potential_return !== "" && b.potential_return !== undefined && b.potential_return !== null) return Number(b.potential_return)||0;
-  const stake = Number(b.stake)||0, odds = Number(b.odds)||0;
-  if((b.stake_type||"").toLowerCase().includes("free") || (b.stake_type||"").toLowerCase().includes("credit")) return stake * Math.max(0, odds-1);
-  return stake * odds;
-}
-function isBonus(b){
-  const t=(b.stake_type||"").toLowerCase();
-  return t.includes("free") || t.includes("credit");
-}
-function isOpen(b){ return (b.status||"Open")==="Open"; }
-function calc(){
-  const bets=getBets();
-  const open=bets.filter(isOpen);
-  const cashExposure=open.filter(b=>!isBonus(b)).reduce((s,b)=>s+(Number(b.stake)||0),0);
-  const bonusExposure=open.filter(isBonus).reduce((s,b)=>s+(Number(b.stake)||0),0);
-  const possibleReturn=open.reduce((s,b)=>s+potential(b),0);
-  const settled=bets.filter(b=>!isOpen(b));
-  const actualReturn=settled.reduce((s,b)=>s+(Number(b.actual_return)||0),0);
-  const settledStake=settled.filter(b=>!isBonus(b)).reduce((s,b)=>s+(Number(b.stake)||0),0);
-  const pnl=actualReturn-settledStake;
-  return {bets,open,cashExposure,bonusExposure,possibleReturn,settled,actualReturn,pnl};
-}
-function renderSummary(c){
-  const totalReserve = 14.92; // current visible reserve from screenshots
-  const items = [
-    ["Open cash exposure", money(c.cashExposure), "green"],
-    ["Open bonus / credit", money(c.bonusExposure), "yellow"],
-    ["Max possible return", money(c.possibleReturn), "teal"],
-    ["Open tickets", c.open.length, ""],
-    ["Settled P/L", money(c.pnl), c.pnl>=0?"green":"red"],
-    ["Visible reserve", money(totalReserve), "teal"]
-  ];
-  document.getElementById("summary").innerHTML = items.map(i=>`<div class="card metric"><div class="label">${i[0]}</div><div class="value ${i[2]}">${i[1]}</div></div>`).join("");
-}
-function renderCards(c){
-  const byPlatform = {};
-  c.open.forEach(b=>{ (byPlatform[b.platform] ||= []).push(b); });
-  let html="";
-  Object.entries(byPlatform).forEach(([platform,bets])=>{
-    html += `<div class="card"><div class="section-title"><h2>${platform}</h2><span class="small">${bets.length} open</span></div>`;
-    bets.forEach(b=>{
-      html += `<div class="bet-card">
-        <div class="stake ${isBonus(b)?"bonus":""}">${money(b.stake)}<br><span style="font-size:10px">${b.stake_type||"Cash"}</span></div>
-        <div><div class="bet-title">${b.selection}</div><div class="bet-meta">${b.market} • ${b.match}</div><span class="badge">${b.cluster||"No cluster"}</span><div class="small" style="margin-top:6px">${b.rule_notes||""}</div></div>
-        <div class="odds">Odds <b>${Number(b.odds).toFixed(2)}</b><div>Potential<br><b class="${isBonus(b)?"yellow":"teal"}">${money(potential(b))}</b></div></div>
-      </div>`;
-    });
-    html += `</div>`;
-  });
-  document.getElementById("cards").innerHTML = html || `<div class="card">No open bets.</div>`;
-}
-function renderClusters(c){
-  const clusters={};
-  c.open.forEach(b=>{
-    const k=b.cluster||"Unclustered";
-    clusters[k] ||= {cash:0,bonus:0,count:0};
-    clusters[k].count += 1;
-    if(isBonus(b)) clusters[k].bonus += Number(b.stake)||0; else clusters[k].cash += Number(b.stake)||0;
-  });
-  const max=Math.max(1,...Object.values(clusters).map(x=>x.cash+x.bonus));
-  document.getElementById("clusters").innerHTML = Object.entries(clusters).map(([k,v])=>{
-    const width = Math.round(((v.cash+v.bonus)/max)*100);
-    return `<div class="cluster"><h3>${k}</h3><div class="small">Cash: ${money(v.cash)} • Bonus: ${money(v.bonus)} • Tickets: ${v.count}</div><div class="bar"><div style="width:${width}%"></div></div></div>`;
-  }).join("");
-}
-function renderTable(){
-  const pf=document.getElementById("platformFilter")?.value || "";
-  const sf=document.getElementById("statusFilter")?.value || "";
-  let bets=getBets();
-  if(pf) bets=bets.filter(b=>b.platform===pf);
-  if(sf) bets=bets.filter(b=>b.status===sf);
-  let html = `<thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}<th>Save</th></tr></thead><tbody>`;
-  bets.forEach((b, idx)=>{
-    html += `<tr>`;
-    headers.forEach(h=>{
-      if(h==="status") html += `<td><select data-id="${b.id}" data-field="${h}">${["Open","Won","Lost","Pushed","Half Won","Half Lost","Cashed Out"].map(x=>`<option ${b[h]===x?"selected":""}>${x}</option>`).join("")}</select></td>`;
-      else if(["stake","odds","potential_return","actual_return"].includes(h)) html += `<td><input type="number" step="0.01" data-id="${b.id}" data-field="${h}" value="${b[h]??""}"></td>`;
-      else html += `<td><input data-id="${b.id}" data-field="${h}" value="${(b[h]??"").toString().replaceAll('"','&quot;')} "></td>`;
-    });
-    html += `<td><button onclick="saveRow('${b.id}')">Save</button></td></tr>`;
-  });
-  html += `</tbody>`;
-  document.getElementById("betTable").innerHTML = html;
-}
-function render(){
-  const c=calc();
-  renderSummary(c); renderCards(c); renderClusters(c); renderTable();
-  const upd=localStorage.getItem("oracleBetsUpdated") || new Date().toISOString();
-  document.getElementById("lastUpdated").textContent = "Last updated: " + new Date(upd).toLocaleString();
-}
-function saveRow(id){
-  const bets=getBets();
-  const row=bets.find(b=>b.id===id);
-  document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{
-    const f=el.dataset.field;
-    row[f]=["stake","odds","potential_return","actual_return"].includes(f) ? (el.value===""?"":Number(el.value)) : el.value.trim();
-  });
-  setBets(bets);
-}
-function saveForm(){
-  const b={
-    id: f_id.value.trim() || "BET-" + Date.now(),
-    platform: f_platform.value, match: f_match.value.trim(), kickoff: f_kickoff.value.trim(),
-    cluster: f_cluster.value.trim(), selection: f_selection.value.trim(), market: f_market.value.trim(),
-    stake: Number(f_stake.value)||0, odds: Number(f_odds.value)||0, stake_type:f_stake_type.value,
-    status:f_status.value, potential_return: f_potential_return.value==="" ? "" : Number(f_potential_return.value),
-    actual_return: f_actual_return.value==="" ? "" : Number(f_actual_return.value),
-    rule_notes:f_rule_notes.value.trim()
-  };
-  const bets=getBets().filter(x=>x.id!==b.id);
-  bets.push(b);
-  setBets(bets);
-  clearForm();
-  setView('dashboard', document.querySelector('.tabs .tab'));
-}
-function clearForm(){
-  ["f_id","f_match","f_kickoff","f_cluster","f_selection","f_market","f_stake","f_odds","f_potential_return","f_actual_return","f_rule_notes"].forEach(id=>document.getElementById(id).value="");
-  f_platform.value="Unibet"; f_stake_type.value="Cash"; f_status.value="Open";
-}
-function resetDemo(){ if(confirm("Reset to original demo board?")) { localStorage.removeItem("oracleBetsV2"); setBets(initialBets); } }
-function exportJSON(){
-  const blob = new Blob([JSON.stringify(getBets(),null,2)], {type:"application/json"});
-  download(blob,"oracle_bets_export.json");
-}
-function exportCSV(){
-  const rows=[headers.join(",")];
-  getBets().forEach(b=>rows.push(headers.map(h=>`"${String(b[h]??"").replaceAll('"','""')}"`).join(",")));
-  download(new Blob([rows.join("\n")],{type:"text/csv"}),"oracle_bets_export.csv");
-}
-function download(blob,name){
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href);
-}
-function setView(id, btn){
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-}
-function parseCSV(text){
-  const lines=text.trim().split(/\r?\n/).filter(Boolean);
-  const head=lines.shift().split(",").map(x=>x.replace(/^"|"$/g,"").trim());
-  return lines.map(line=>{
-    const cells=[]; let cur="", q=false;
-    for(let i=0;i<line.length;i++){ const ch=line[i]; if(ch==='"' && line[i+1]==='"'){cur+='"';i++;} else if(ch==='"') q=!q; else if(ch===',' && !q){cells.push(cur);cur="";} else cur+=ch; }
-    cells.push(cur);
-    const obj={};
-    head.forEach((h,i)=>obj[h]=cells[i]??"");
-    ["stake","odds","potential_return","actual_return"].forEach(k=>{ if(obj[k]!=="" && obj[k]!==undefined) obj[k]=Number(obj[k]); });
-    return obj;
-  });
-}
-async function loadCSVUrl(){
-  const url=document.getElementById("csvUrl").value.trim();
-  if(!url) return;
-  localStorage.setItem("oracleCsvUrl",url);
-  try {
-    const res=await fetch(url);
-    if(!res.ok) throw new Error(res.status + " " + res.statusText);
-    const text=await res.text();
-    const rows=parseCSV(text);
-    setBets(rows);
-    syncMsg.textContent="Loaded " + rows.length + " rows from CSV.";
-    liveStatus.textContent="LIVE SHEET MODE";
-  } catch(e) {
-    syncMsg.textContent="Could not load CSV. Check that the sheet is published as CSV and publicly accessible. " + e.message;
-  }
-}
-function pasteCSV(){
-  const text=csvPaste.value.trim();
-  if(!text) return;
-  const rows=parseCSV(text);
-  setBets(rows);
-  syncMsg.textContent="Imported " + rows.length + " rows from pasted CSV.";
-}
-function toggleAutoRefresh(){
-  autoRefresh=!autoRefresh;
-  autoBtn.textContent=autoRefresh ? "Auto-refresh ON" : "Auto-refresh OFF";
-  if(refreshTimer) clearInterval(refreshTimer);
-  if(autoRefresh) refreshTimer=setInterval(()=>{ const url=localStorage.getItem("oracleCsvUrl"); if(url) loadCSVUrl(); }, 30000);
-}
-document.getElementById("csvUrl").value = localStorage.getItem("oracleCsvUrl") || "";
-render();
+const H=['id','platform','match','kickoff','cluster','selection','market','stake','odds','stake_type','status','potential_return','actual_return','rule_notes'];
+const MH=['left_flag','left_team','left_score','status','minute','time_label','right_score','right_team','right_flag'];
+const DM=[
+{left_flag:'🇿🇦',left_team:'South Africa',left_score:'0',status:'Live',minute:'16:44',time_label:'',right_score:'0',right_team:'Canada',right_flag:'🇨🇦'},
+{left_flag:'🇧🇷',left_team:'Brazil',left_score:'',status:'Scheduled',minute:'',time_label:'Tomorrow\\n7:00 PM',right_score:'',right_team:'Japan',right_flag:'🇯🇵'},
+{left_flag:'🇩🇪',left_team:'Germany',left_score:'',status:'Scheduled',minute:'',time_label:'Tomorrow\\n10:30 PM',right_score:'',right_team:'Paraguay',right_flag:'🇵🇾'},
+{left_flag:'🇳🇱',left_team:'Netherlands',left_score:'',status:'Scheduled',minute:'',time_label:'Jun 30\\n3:00 AM',right_score:'',right_team:'Morocco',right_flag:'🇲🇦'}
+];
+const D=[
+{id:'UNI-GER-AH-001',platform:'Unibet',match:'Germany vs Paraguay',kickoff:'2026-06-29 22:30 CEST',cluster:'Germany/Brazil',selection:'Germany -1',market:'Asian Handicap',stake:10,odds:1.49,stake_type:'Cash',status:'Open',potential_return:14.90,actual_return:'',rule_notes:'Full win if Germany win by 2+; push if exactly 1.'},
+{id:'UNI-RSA-AH-002',platform:'Unibet',match:'South Africa vs Canada',kickoff:'2026-06-28 21:00 CEST',cluster:'Canada',selection:'South Africa +1.25',market:'Asian Handicap',stake:6,odds:1.54,stake_type:'Cash',status:'Open',potential_return:9.24,actual_return:'',rule_notes:'Full win if SA win/draw; half win if lose by 1.'},
+{id:'UNI-BRA-AH-003',platform:'Unibet',match:'Brazil vs Japan',kickoff:'2026-06-29 19:00 CEST',cluster:'Germany/Brazil',selection:'Brazil -0.75',market:'Asian Handicap',stake:6,odds:1.78,stake_type:'Cash',status:'Open',potential_return:10.68,actual_return:'',rule_notes:'Full win if Brazil win by 2+; half win if by 1.'},
+{id:'UNI-CAN-Q-004',platform:'Unibet',match:'South Africa vs Canada',kickoff:'2026-06-28 21:00 CEST',cluster:'Canada',selection:'Canada to Qualify',market:'Team Reaches Next Round',stake:8,odds:1.29,stake_type:'Cash',status:'Open',potential_return:10.32,actual_return:'',rule_notes:'Wins if Canada advance.'},
+{id:'UNI-FREE-DOUBLE-005',platform:'Unibet',match:'Germany/Paraguay + Brazil/Japan',kickoff:'2026-06-29',cluster:'Germany/Brazil',selection:'Germany regular-time win × Brazil regular-time win',market:'Free Bet Double',stake:10,odds:2.30,stake_type:'Free Bet',status:'Open',potential_return:13.01,actual_return:'',rule_notes:'Bonus stake not returned; both regular-time wins must hit.'},
+{id:'B365-CAN-Q-006',platform:'Bet365',match:'South Africa vs Canada',kickoff:'2026-06-28 21:00 CEST',cluster:'Canada',selection:'Canada to Qualify',market:'To Qualify',stake:3,odds:1.33,stake_type:'Cash',status:'Open',potential_return:4.00,actual_return:'',rule_notes:'Wins if Canada advance.'},
+{id:'B365-CAN-CREDIT-007',platform:'Bet365',match:'South Africa vs Canada',kickoff:'2026-06-28 21:00 CEST',cluster:'Canada',selection:'Canada to Qualify',market:'To Qualify',stake:4,odds:1.33,stake_type:'Bet Credit',status:'Open',potential_return:1.33,actual_return:'',rule_notes:'Bet credits used; net return only.'},
+{id:'B365-NED-Q-008',platform:'Bet365',match:'Netherlands vs Morocco',kickoff:'2026-06-30 03:00 CEST',cluster:'Netherlands low-score qualifier',selection:'Netherlands to Qualify',market:'To Qualify',stake:4,odds:1.53,stake_type:'Cash',status:'Open',potential_return:6.12,actual_return:'',rule_notes:'Wins if Netherlands advance.'},
+{id:'B365-NED-U25-009',platform:'Bet365',match:'Netherlands vs Morocco',kickoff:'2026-06-30 03:00 CEST',cluster:'Netherlands low-score qualifier',selection:'Under 2.5 Goals',market:'Total Goals',stake:3,odds:1.66,stake_type:'Cash',status:'Open',potential_return:4.98,actual_return:'',rule_notes:'Wins if match has 0, 1, or 2 goals in 90+stoppage time.'},
+{id:'B365-BUILDER-010',platform:'Bet365',match:'Netherlands vs Morocco',kickoff:'2026-06-30 03:00 CEST',cluster:'Netherlands low-score qualifier',selection:'Netherlands to Qualify + Under 2.5',market:'Bet Builder',stake:8,odds:2.60,stake_type:'Cash',status:'Open',potential_return:20.80,actual_return:'',rule_notes:'Both legs must hit. Experimental capped combo.'}
+];
+let auto=false,timer=null;
+function bets(){try{return JSON.parse(localStorage.oracleBetsV4||'null')||D}catch(e){return D}}
+function matches(){try{return JSON.parse(localStorage.oracleMatchesV4||'null')||DM}catch(e){return DM}}
+function setBets(x){localStorage.oracleBetsV4=JSON.stringify(x);localStorage.oracleUpdated=new Date().toISOString();render()}
+function setMatches(x){localStorage.oracleMatchesV4=JSON.stringify(x);localStorage.oracleUpdated=new Date().toISOString();render()}
+function euro(x){return '€'+(Number(x)||0).toFixed(2)}
+function bonus(b){let t=(b.stake_type||'').toLowerCase();return t.includes('free')||t.includes('credit')}
+function open(b){return (b.status||'Open')==='Open'}
+function pot(b){if(b.potential_return!==''&&b.potential_return!=null)return Number(b.potential_return)||0;return bonus(b)?Number(b.stake)*(Number(b.odds)-1):Number(b.stake)*Number(b.odds)}
+function calc(){let bs=bets(),op=bs.filter(open),cash=op.filter(b=>!bonus(b)).reduce((s,b)=>s+Number(b.stake||0),0),bon=op.filter(bonus).reduce((s,b)=>s+Number(b.stake||0),0);return{bs,op,cash,bon,pret:op.reduce((s,b)=>s+pot(b),0)}}
+function renderLive(){liveLayer.innerHTML=matches().map(m=>{let live=(m.status||'').toLowerCase()==='live';let center=live?`<div class="score">${m.left_score||0}</div><div class="status"><span class="dot"></span><span class="live-text">Live</span><br>${m.minute||''}</div><div class="score">${m.right_score||0}</div>`:`<div class="status upcoming">${String(m.time_label||'').replaceAll('\\n','<br>')}</div>`;return `<div class="live-row"><div class="team"><div class="flag">${m.left_flag||''}</div><div class="team-name">${m.left_team||''}</div></div><div class="center">${center}</div><div class="team right"><div class="flag">${m.right_flag||''}</div><div class="team-name">${m.right_team||''}</div></div></div>`}).join('')}
+function render(){renderLive();let c=calc();summary.innerHTML=[['Board','Live / Closed','green'],['Cash exposure',euro(c.cash),'green'],['Bonus / credit',euro(c.bon),'yellow'],['Reserve','€14.92','teal'],['Open tickets',c.op.length,''],['Risk','Correlated','orange']].map(i=>`<div class="card"><div class="label">${i[0]}</div><div class="value ${i[2]}">${i[1]}</div></div>`).join('');
+let by={};c.op.forEach(b=>(by[b.platform]??=[]).push(b));cards.innerHTML=Object.entries(by).map(([p,arr])=>`<div class="card"><div class="section"><h2>${p}</h2><span class="small">${arr.length} open</span></div>${arr.map(b=>`<div class="bet"><div class="stake ${bonus(b)?'bonus':''}">${euro(b.stake)}<br><span style="font-size:10px">${b.stake_type}</span></div><div><div class="bt">${b.selection}</div><div class="meta">${b.market} • ${b.match}</div><span class="badge">${b.cluster}</span><div class="small" style="margin-top:6px">${b.rule_notes||''}</div></div><div class="odds">Odds <b>${Number(b.odds||0).toFixed(2)}</b>Potential <b class="teal">${euro(pot(b))}</b></div></div>`).join('')}</div>`).join('');
+let cl={};c.op.forEach(b=>{let k=b.cluster||'Unclustered';cl[k]??={cash:0,bonus:0,n:0};cl[k].n++; if(bonus(b))cl[k].bonus+=Number(b.stake||0);else cl[k].cash+=Number(b.stake||0)});let mx=Math.max(1,...Object.values(cl).map(x=>x.cash+x.bonus));clusters.innerHTML=Object.entries(cl).map(([k,v])=>{let total=v.cash+v.bonus,heat=total>=20?'🟠':total>=15?'🟡':'🟢';return `<div class="cluster"><h3>${heat} ${k}</h3><div class="small">Cash ${euro(v.cash)} • Bonus ${euro(v.bonus)} • Tickets ${v.n}</div><div class="bar"><div style="width:${Math.round(total/mx*100)}%"></div></div></div>`}).join('');
+table.innerHTML='<thead><tr>'+H.map(h=>`<th>${h}</th>`).join('')+'<th>Save</th></tr></thead><tbody>'+c.bs.map(b=>'<tr>'+H.map(h=>cell(b,h)).join('')+`<td><button onclick="saveRow('${b.id}')">Save</button></td></tr>`).join('')+'</tbody>';
+matchTable.innerHTML='<thead><tr>'+MH.map(h=>`<th>${h}</th>`).join('')+'<th>Save</th></tr></thead><tbody>'+matches().map((m,i)=>'<tr>'+MH.map(h=>`<td><input data-mi="${i}" data-mf="${h}" value="${String(m[h]??'').replaceAll('"','&quot;')}"></td>`).join('')+`<td><button onclick="saveMatchRow(${i})">Save</button></td></tr>`).join('')+'</tbody>';
+updated.textContent='Last updated: '+new Date(localStorage.oracleUpdated||Date.now()).toLocaleString()}
+function cell(b,h){let val=(b[h]??'');if(h==='status')return `<td><select data-id="${b.id}" data-f="${h}">${['Open','Won','Lost','Pushed','Half Won','Half Lost','Cashed Out'].map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')}</select></td>`;if(['stake','odds','potential_return','actual_return'].includes(h))return `<td><input type="number" step="0.01" data-id="${b.id}" data-f="${h}" value="${val}"></td>`;return `<td><input data-id="${b.id}" data-f="${h}" value="${String(val).replaceAll('"','&quot;')}"></td>`}
+function show(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active')}
+function saveRow(id){let bs=bets(),r=bs.find(x=>x.id===id);document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{let f=el.dataset.f;r[f]=['stake','odds','potential_return','actual_return'].includes(f)?(el.value===''?'':Number(el.value)):el.value});setBets(bs)}
+function saveMatchRow(i){let ms=matches();document.querySelectorAll(`[data-mi="${i}"]`).forEach(el=>{ms[i][el.dataset.mf]=el.value});setMatches(ms)}
+function addMatchRow(){let ms=matches();ms.push({left_flag:'',left_team:'',left_score:'',status:'Scheduled',minute:'',time_label:'',right_score:'',right_team:'',right_flag:''});setMatches(ms)}
+function saveForm(){let b={id:f_id.value.trim()||'BET-'+Date.now(),platform:f_platform.value,match:f_match.value.trim(),kickoff:f_kickoff.value.trim(),cluster:f_cluster.value.trim(),selection:f_selection.value.trim(),market:f_market.value.trim(),stake:Number(f_stake.value)||0,odds:Number(f_odds.value)||0,stake_type:f_stake_type.value,status:f_status.value,potential_return:f_potential_return.value===''?'':Number(f_potential_return.value),actual_return:f_actual_return.value===''?'':Number(f_actual_return.value),rule_notes:f_rule_notes.value.trim()};let bs=bets().filter(x=>x.id!==b.id);bs.push(b);setBets(bs);clearForm()}
+function clearForm(){['f_id','f_match','f_kickoff','f_cluster','f_selection','f_market','f_stake','f_odds','f_potential_return','f_actual_return','f_rule_notes'].forEach(id=>document.getElementById(id).value='')}
+function resetData(){if(confirm('Reset cockpit data to default?'))setBets(D)}
+function resetMatches(){if(confirm('Reset match layer to default?'))setMatches(DM)}
+function parseCSV(t){let lines=t.trim().split(/\r?\n/).filter(Boolean),head=lines.shift().split(',').map(x=>x.replace(/^"|"$/g,'').trim());return lines.map(line=>{let cells=[],cur='',q=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'&&line[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=!q;else if(ch===','&&!q){cells.push(cur);cur=''}else cur+=ch}cells.push(cur);let o={};head.forEach((h,i)=>o[h]=cells[i]??'');['stake','odds','potential_return','actual_return'].forEach(k=>{if(o[k]!==''&&o[k]!=null)o[k]=Number(o[k])});return o})}
+async function loadCSVUrl(){let url=csvUrl.value.trim();if(!url)return;localStorage.oracleCsvUrl=url;try{let res=await fetch(url);if(!res.ok)throw new Error(res.status);let rows=parseCSV(await res.text());setBets(rows);syncMsg.textContent='Loaded '+rows.length+' bet rows.'}catch(e){syncMsg.textContent='Could not load Bets CSV: '+e.message}}
+async function loadMatchCSVUrl(){let url=matchCsvUrl.value.trim();if(!url)return;localStorage.oracleMatchCsvUrl=url;try{let res=await fetch(url);if(!res.ok)throw new Error(res.status);let rows=parseCSV(await res.text());setMatches(rows);syncMsg.textContent='Loaded '+rows.length+' match rows.'}catch(e){syncMsg.textContent='Could not load Match CSV: '+e.message}}
+function pasteCSV(){let rows=parseCSV(csvPaste.value);setBets(rows);syncMsg.textContent='Imported '+rows.length+' bet rows.'}
+function pasteMatchCSV(){let rows=parseCSV(matchCsvPaste.value);setMatches(rows);syncMsg.textContent='Imported '+rows.length+' match rows.'}
+function toggleAuto(){auto=!auto;autoBtn.textContent=auto?'Auto-refresh ON':'Auto-refresh OFF';if(timer)clearInterval(timer);if(auto)timer=setInterval(()=>{if(csvUrl.value.trim())loadCSVUrl();if(matchCsvUrl.value.trim())loadMatchCSVUrl()},30000)}
+csvUrl.value=localStorage.oracleCsvUrl||'';matchCsvUrl.value=localStorage.oracleMatchCsvUrl||'';render();
 </script>
 </body>
 </html>

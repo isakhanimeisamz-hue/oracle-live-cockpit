@@ -1,25 +1,21 @@
-# Oracle Live Bet Cockpit
+# Oracle Live Bet Cockpit v3 — Live Match Layer
 
-Static GitHub Pages package for the Oracle Live Bet Cockpit.
+This version adds a top graphical live-game layer similar to the ChatGPT match card.
 
 ## Files
 
-- `index.html` — the live cockpit app
-- `.nojekyll` — disables Jekyll processing so GitHub Pages serves the static HTML directly
+- `index.html` — the cockpit app
+- `.nojekyll` — disables Jekyll processing
+- `README.md` — this file
 
-## Recommended GitHub Pages setup
+## Important
 
-1. Create a public repository named `oracle-live-cockpit`.
-2. Upload these files to the repository root.
-3. Go to **Settings → Pages**.
-4. Set **Build and deployment** to **Deploy from branch**.
-5. Select `main` and `/root`.
-6. Save.
-7. Wait a few minutes, then open:
+The graphical match layer is local/manual by default. The ChatGPT live game card itself cannot be embedded outside ChatGPT. For semi-live behavior, publish a Google Sheet match tab as CSV and paste that CSV URL into the Match CSV field.
 
-`https://<your-github-username>.github.io/oracle-live-cockpit/`
+Match CSV headers:
 
-## Privacy note
+`left_flag,left_team,left_score,status,minute,time_label,right_score,right_team,right_flag`
 
-Do not put sensitive betting/account details directly in this public repository.
-Use the cockpit shell publicly and keep sensitive data in your browser local storage or a private Google Sheet.
+Example row:
+
+`🇿🇦,South Africa,0,Live,16:44,,0,Canada,🇨🇦`
